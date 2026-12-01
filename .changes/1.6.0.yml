@@ -1,0 +1,32 @@
+version: 1.6.0
+pr_number: 30
+is_breaking: false
+schema_data_changes:
+  entries:
+  - models:
+    - '[`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview)'
+    change_type: Changed model grain
+    is_breaking: true
+    old: One row per account, day, and historical account version when `account_name`, `account_status`, or `account_type` changed over time.
+    new: One row per account and day, using the account's current `account_name`, `account_status`, and `account_type`.
+    notes: Joins only the most recent `account_history` record for each account.
+  - models:
+    - '[`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview)'
+    change_type: Changed fields
+    old: Message counts and `total_messages_spend` were multiplied by the number of `account_history` and `usage_record` rows for the account and day.
+    new: Each message is counted once.
+    notes: Affects `total_messages`, `total_messages_spend`, and every `total_<status>_messages`, `total_inbound_messages`, and `total_outbound_messages` column.
+  - models:
+    - '[`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview)'
+    change_type: Changed field
+    old: '`total_account_spend` summed every `usage_record` category and repeated that sum once per message sent that day.'
+    new: '`total_account_spend` is the `totalprice` usage record for the account and day, counted once.'
+    notes: Twilio usage categories are nested (for example, `sms-outbound` rolls up into `sms`), and `totalprice` already totals all of them. See the [DECISIONLOG](https://github.com/fivetran/dbt_twilio/blob/main/DECISIONLOG.md) for details.
+under_the_hood:
+- description: Adds an integrity test for `twilio__account_overview` that checks each message is counted once and `total_account_spend` does not exceed the `totalprice` usage in the source.
+- description: Adds `account_history` and `usage_record` seed rows so the integration tests cover accounts with more than one history record and days with several nested usage categories.
+contributors:
+- name: Bishop Kammeraad
+  github_handle: porkedchop
+  pr_number: 28
+date: '2026-12-02'
