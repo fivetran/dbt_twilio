@@ -1,3 +1,22 @@
+# dbt_twilio v1.6.0
+
+[PR #30](https://github.com/fivetran/dbt_twilio/pull/30) includes the following updates:
+
+## Schema/Data Change
+**3 total changes • 1 possible breaking change**
+
+| Data Model(s) | Change type | Old | New | Notes |
+| ------------- | ----------- | --- | --- | ----- |
+| [`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview)<br>(Breaking) | Changed model grain | One row per account, day, and historical account version when `account_name`, `account_status`, or `account_type` changed over time. | One row per account and day, using the account's current `account_name`, `account_status`, and `account_type`. | Joins only the most recent `account_history` record for each account. |
+| [`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview) | Changed fields | Message counts and `total_messages_spend` were multiplied by the number of `account_history` and `usage_record` rows for the account and day. | Each message is counted once. | Affects `total_messages`, `total_messages_spend`, and every `total_<status>_messages`, `total_inbound_messages`, and `total_outbound_messages` column. |
+| [`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview) | Changed field | `total_account_spend` summed every `usage_record` category and repeated that sum once per message sent that day. | `total_account_spend` is the `totalprice` usage record for the account and day, counted once. | Twilio usage categories are nested (for example, `sms-outbound` rolls up into `sms`), and `totalprice` already totals all of them. See the [DECISIONLOG](https://github.com/fivetran/dbt_twilio/blob/main/DECISIONLOG.md) for details. |
+
+## Under the Hood
+- Adds `account_history` and `usage_record` seed rows so the integration tests cover accounts with more than one history record and days with several nested usage categories.
+
+## Contributors
+- [@porkedchop](https://github.com/porkedchop) ([PR #28](https://github.com/fivetran/dbt_twilio/pull/28)) — Bishop Kammeraad
+
 # dbt_twilio v1.5.0
 
 [PR #29](https://github.com/fivetran/dbt_twilio/pull/29) includes the following updates:
