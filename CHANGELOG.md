@@ -12,7 +12,6 @@
 | [`twilio__account_overview`](https://fivetran.github.io/dbt_twilio/#!/model/model.twilio.twilio__account_overview) | Changed field | `total_account_spend` summed every `usage_record` category and repeated that sum once per message sent that day. | `total_account_spend` is the `totalprice` usage record for the account and day, counted once. | Twilio usage categories are nested (for example, `sms-outbound` rolls up into `sms`), and `totalprice` already totals all of them. See the [DECISIONLOG](https://github.com/fivetran/dbt_twilio/blob/main/DECISIONLOG.md) for details. |
 
 ## Under the Hood
-- Adds an integrity test for `twilio__account_overview` that checks each message is counted once and `total_account_spend` does not exceed the `totalprice` usage in the source.
 - Adds `account_history` and `usage_record` seed rows so the integration tests cover accounts with more than one history record and days with several nested usage categories.
 
 ## Contributors
