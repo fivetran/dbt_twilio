@@ -31,9 +31,6 @@ schema_data_changes:
       into `sms`), and `totalprice` already totals all of them. See the [DECISIONLOG](https://github.com/fivetran/dbt_twilio/blob/main/DECISIONLOG.md)
       for details.
 under_the_hood:
-- description: Adds an integrity test for `twilio__account_overview` that checks each
-    message is counted once and `total_account_spend` does not exceed the `totalprice`
-    usage in the source.
 - description: Adds `account_history` and `usage_record` seed rows so the integration
     tests cover accounts with more than one history record and days with several nested
     usage categories.
